@@ -7,6 +7,9 @@ This repository formalizes polynomial-time computation and SAT in Lean 4. It inc
 1. **Complexity and SAT** (`ComplexitySAT`). Binary-language definitions of P and NP, polynomial-time composition and reductions, CNF decision and verification, and a proof that the encoded CNF satisfiability language is in NP.
 2. **Mathlib adjudication** (`PvsNPMathlib`). Satisfiability gadgets, Tseitin clause lists, parity results, and algebraic counterexamples.
 3. **Core adjudication** (`PvsNPAdjudication`). A standalone Lean development of related results using the standard library. The [LaTeX manuscript](./latex/p_vs_np_adjudication.tex) describes the adjudication results.
+4. **Proof Complexity** (`PvsNPProofComplexity`, `PNP-10`..`PNP-12`). Soundness of Resolution, Reverse Unit Propagation (RUP), and Extended Resolution (OR/XOR extension rules); Pigeonhole Principle $\mathrm{PHP}_n^{n+1}$ unsatisfiability and its $\Omega(n)$ Resolution width lower bound; and the Ben-Sasson–Wigderson tree-like Resolution size–width tradeoff.
+5. **Circuit, Polynomial & DNF Lower Bounds** (`PvsNPCircuitLowerBounds`, `PNP-13`..`PNP-15`). Shannon's counting lower bound for fan-in-2 Boolean circuits, exact 50%-error orthogonality of degree-$< n$ real polynomials against $n$-bit Parity, and the $2^{n-1}$ DNF size lower bound for `PARITY_n`.
+6. **Complexity Meta-Barriers** (`PvsNPBarriers`, `PNP-16`..`PNP-18`). The Razborov–Rudich Natural Proofs pseudorandom-function barrier, the Baker–Gill–Solovay oracle relativization barrier (stratified collapse and diagonalization separation against countable polynomial-depth oracle trees), and the Aaronson–Wigderson multilinear extension and finite-alphabet algebrization obstruction.
 
 ---
 
@@ -59,15 +62,36 @@ See [Quickstart](#quickstart) for the build command.
 
 ---
 
+## Proof Complexity, Lower Bounds & Meta-Barriers (`PNP-10` through `PNP-18`)
+
+All three modules below are `sorry`-free, use only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and formalize classical unconditional theorems. They do **not** resolve P versus NP (which remains open).
+
+### Track 1: Proof Complexity ([PvsNPProofComplexity.lean](lean/PvsNPProofComplexity.lean))
+- **`PNP-10` (CNF, Resolution, RUP & Extended Resolution Soundness)**: Defines `Literal`, `Clause`, `CNF`, `Assignment`, `resolveOn`, `RUPWitness`, `orExtClauses`, and `xorExtClauses`. Proves `pnp_10a_resolution_sound`, `pnp_10b_or_extension_equisat`, `pnp_10c_xor_extension_equisat`, and `pnp_10d_er_proof_soundness` (any valid Extended Resolution + RUP + Resolution derivation of `[]` proves `¬ Satisfiable F`).
+- **`PNP-11` (Pigeonhole Principle $\mathrm{PHP}_n^{n+1}$ Unsatisfiability & $\Omega(n)$ Resolution Width Lower Bound)**: Proves `pnp_11a_php_unsat` for all $n \in \mathbb{N}$ and `pnp_11b_php_resolution_width_lower_bound`: for every $n \ge 3$, every Resolution refutation of `phpFormula n` contains a clause of width $\ge n / 3 + 1$.
+- **`PNP-12` (Ben-Sasson–Wigderson Tree-Like Resolution Size–Width Tradeoff)**: Proves `pnp_12a_bsw_treelike_size_width`: if every clause in `F` has width $\le w_0$ and `F` admits a tree-like Resolution refutation of size $< 2^d$, then `F` admits a tree-like Resolution refutation of width $\le w_0 + d$.
+
+### Track 2: Circuit, Polynomial & DNF Lower Bounds ([PvsNPCircuitLowerBounds.lean](lean/PvsNPCircuitLowerBounds.lean))
+- **`PNP-13` (Shannon's Counting Lower Bound)**: Proves `pnp_13a_shannon_counting_lower_bound`: whenever `(s + 1) * (2 + n + s + s * s) ^ s < 2 ^ (2 ^ n)`, there exists an $n$-bit Boolean function not computed by any valid fan-in-2 circuit of size $\le s$.
+- **`PNP-14` (Subdegree Real Polynomial 50%-Error Orthogonality)**: Proves `pnp_14a_subdegree_boolean_disagreement_half`: any $\pm 1$-valued real polynomial of degree $< n$ agrees with $n$-bit Parity on exactly $2^{n-1}$ inputs and disagrees on $2^{n-1}$ inputs ($n \ge 1$).
+- **`PNP-15` (Exponential DNF Lower Bound for `PARITY_n`)**: Proves `pnp_15a_parity_dnf_width_ge_n` (every satisfiable implicant has length $\ge n$) and `pnp_15b_parity_dnf_size_ge_two_pow` (every DNF computing `parityBool n` for $n \ge 1$ has $\ge 2^{n-1}$ terms).
+
+### Track 3: Complexity Meta-Barriers ([PvsNPBarriers.lean](lean/PvsNPBarriers.lean))
+- **`PNP-16` (Razborov–Rudich Natural Proofs PRF Barrier)**: Proves `pnp_16a_natural_proofs_prf_barrier`: no combinatorial property `P` can simultaneously be `(num/den)`-Large, `UsefulAgainst C`, and fooled within `errNum/errDen < num/den` by a non-empty pseudorandom family `F ⊆ C`.
+- **`PNP-17` (Baker–Gill–Solovay Relativization Barrier)**: Models query-bounded oracle machines via causal `OracleTree`s. Proves `pnp_17a_bgs_stratified_collapse` (a universal stratified oracle collapses bounded existential search into a single query) and `pnp_17b_bgs_oracle_separation` (for every countable enumeration of polynomial-depth oracle trees, there exists an oracle `B` whose unary `NP^B` language is not decided by any machine in the enumeration).
+- **`PNP-18` (Aaronson–Wigderson Algebrization Obstruction)**: Defines the multilinear extension `mle n f`, proves `mle_eq_on_cube`, and proves `pnp_18a_algebrization_low_degree_obstruction`: any $q$-query machine over a finite alphabet of size $p$ with $p^q < 2^{2^n}$ receives identical transcripts and outputs on at least two distinct $n$-bit Boolean oracles.
+
+---
+
 ## Quickstart
 
-### Build the Complexity and SAT Library
+### Build the Complexity, Proof Complexity, and Barriers Libraries
 
 Run these commands from the repository root. The toolchain is pinned to Lean 4.15.0.
 
 ```bash
 lake exe cache get
-lake build ComplexitySAT
+lake build ComplexitySAT PvsNPProofComplexity PvsNPCircuitLowerBounds PvsNPBarriers
 ```
 
 Use `import ComplexitySAT` in a Lean file in this project.
@@ -106,3 +130,12 @@ pdflatex latex/p_vs_np_adjudication.tex
 | `PNP-07` | **Emitted `List Clause3` Tseitin 3-CNF Compiler**: `(compileTseitinCNF c).length = tseitinGateClauseCount c + 1 ≤ 3s + 1` ($3 < 4$ for single `not`) & Equi-Sat | **PROVEN** | `pnp_07_tseitin_clause_count_linear_bound`, `pnp_07_tseitin_circuit_soundness`, `pnp_07_tseitin_circuit_completeness`, `pnp_07_tseitin_circuit_equisat`, `pnp_07_emitted_gate_clauses_length`, `pnp_07_single_not_gate_clause_count_strict_lt`, `pnp_07_mathlib_tseitin_equisat_and_size` | `pnp_07_tseitin_clause_count_linear_bound`, `pnp_07_tseitin_circuit_soundness`, `pnp_07_tseitin_circuit_completeness`, `pnp_07_tseitin_circuit_equisat`, `pnp_07_emitted_gate_clauses_length`, `pnp_07_emitted_cnf_length_bound`, `pnp_07_single_not_gate_clause_count_strict_lt`, `pnp_07_emitted_cnf_equisat` |
 | `PNP-08` | **Parity on the Boolean hypercube**. The 3-bit certificate excludes polynomials of degree at most two. For general $n$, parity differs from any finite sum whose terms each omit at least one of the first $n$ coordinates. | **PROVEN** | `pnp_08_cubeFiniteDiff3_degAtMost2_eq_zero`, `pnp_08_real_cubeFiniteDiff3_degAtMost2_eq_zero`, `pnp_08_cubeFiniteDiff3_paritySign3_eq_neg_eight`, `pnp_08_no_deg2_polynomial_computes_parity3`, `pnp_08_mathlib_no_real_deg2_polynomial_computes_parity3`, `pnp_08_all_n_real_subdegree_term_annihilated`, `pnp_08_all_n_real_parity_fourier_eq_two_pow`, `pnp_08_all_n_real_no_subdegree_polynomial_computes_parity` | `pnp_08_cubeFiniteDiff3_degAtMost2_eq_zero`, `pnp_08_cubeFiniteDiff3_paritySign3_eq_neg_eight`, `pnp_08_no_deg2_polynomial_computes_parity3`, `pnp_08_all_n_subdegree_term_annihilated`, `pnp_08_all_n_parity_fourier_pos`, `pnp_08_all_n_subdegree_sum_eq_zero`, `pnp_08_all_n_no_subdegree_polynomial_computes_parity` |
 | `PNP-09` | **Scalar Distinguishing Inequalities and Boolean Polynomial Example** | **PROVEN** | `pnp_09_mathlib_razborov_rudich_natural_proofs_barrier`, `pnp_09_mathlib_algebrization_extension_obstruction` | `pnp_09_razborov_rudich_natural_proofs_barrier`, `pnp_09_algebrization_extension_obstruction` |
+| `PNP-10` | **Resolution, RUP & Extended Resolution Soundness** (`PvsNPProofComplexity.lean`) | **PROVEN** | `pnp_10a_resolution_sound`, `pnp_10b_or_extension_equisat`, `pnp_10c_xor_extension_equisat`, `pnp_10d_er_proof_soundness` | — |
+| `PNP-11` | **Pigeonhole Principle $\mathrm{PHP}_n^{n+1}$ UNSAT & $\Omega(n)$ Resolution Width Lower Bound** (`PvsNPProofComplexity.lean`) | **PROVEN** | `pnp_11a_php_unsat`, `pnp_11b_php_resolution_width_lower_bound` | — |
+| `PNP-12` | **Ben-Sasson–Wigderson Tree-Like Resolution Size–Width Tradeoff** (`PvsNPProofComplexity.lean`) | **PROVEN** | `pnp_12a_bsw_treelike_size_width` | — |
+| `PNP-13` | **Shannon's Counting Circuit Lower Bound** (`PvsNPCircuitLowerBounds.lean`) | **PROVEN** | `pnp_13a_shannon_counting_lower_bound` | — |
+| `PNP-14` | **Subdegree Real Polynomial 50%-Error Orthogonality vs Parity** (`PvsNPCircuitLowerBounds.lean`) | **PROVEN** | `pnp_14a_subdegree_boolean_disagreement_half` | — |
+| `PNP-15` | **Exponential $2^{n-1}$ DNF Size Lower Bound for `PARITY_n`** (`PvsNPCircuitLowerBounds.lean`) | **PROVEN** | `pnp_15a_parity_dnf_width_ge_n`, `pnp_15b_parity_dnf_size_ge_two_pow` | — |
+| `PNP-16` | **Razborov–Rudich Natural Proofs PRF Barrier** (`PvsNPBarriers.lean`) | **PROVEN** | `pnp_16a_natural_proofs_prf_barrier` | — |
+| `PNP-17` | **Baker–Gill–Solovay Stratified Collapse & Oracle Diagonalization Separation** (`PvsNPBarriers.lean`) | **PROVEN** | `pnp_17a_bgs_stratified_collapse`, `pnp_17b_bgs_oracle_separation` | — |
+| `PNP-18` | **Aaronson–Wigderson Multilinear Extension & Finite-Alphabet Algebrization Obstruction** (`PvsNPBarriers.lean`) | **PROVEN** | `mle_eq_on_cube`, `pnp_18a_algebrization_low_degree_obstruction` | — |
